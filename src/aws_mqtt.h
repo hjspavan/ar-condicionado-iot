@@ -1,7 +1,9 @@
-#include <Arduino.h>
-#include "secrets.h"
 #ifndef AWS_MQTT
 #define AWS_MQTT
+
+#include <Arduino.h>
+#include "secrets.h"
+#include "sensores.h"
 
 class aws_mqtt
 {

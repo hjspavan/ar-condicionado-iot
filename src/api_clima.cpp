@@ -1,57 +1,92 @@
 #include <Arduino.h>
+#include "api_clima.h"
 #include <HTTPClient.h>
 #include <WiFiClientSecure.h>
 #include <ArduinoJson.h>
 #include <WiFi.h>
-#include "api_clima.h"
 
-String enderecoApi = "https://api.open-meteo.com/v1/forecast?latitude=-23.6231&longitude=-46.5511&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo";
+static dadosClima cacheClima;
 
-void climaInfo(int id) {
-    randomSeed(esp_random());
-    String jsonClima = pedirDadosClimaApi();
+bool atualizarDadosClima()
+{
+  if (WiFi.status() != WL_CONNECTED)
+  {
+    cacheClima.erro = true;
+    return false;
+  }
 
-    if (jsonClima.isEmpty()) {
-        Serial.println("Erro: resposta vazia da API de clima.");
-        return;
-    }
+  String jsonClima = pedirDadosClimaApi();
+  if (jsonClima.isEmpty())
+  {
+    cacheClima.erro = true;
+    return false;
+    Serial.println("Erro ao obter dados do clima: resposta vazia");
+  }
 
-    JsonDocument docClima;
-    JsonDocument filtroClima;
+  JsonDocument docClima;
+  JsonDocument filtroClima;
+  filtroClima["current"]["temperature_2m"] = true;
+  filtroClima["current"]["relative_humidity_2m"] = true;
 
-    filtroClima["current"]["temperature_2m"] = true;
-    filtroClima["current"]["relative_humidity_2m"] = true;
+  DeserializationError status = deserializeJson(
+      docClima, jsonClima, DeserializationOption::Filter(filtroClima));
 
-    DeserializationError codigoStatusJson = deserializeJson(docClima, jsonClima, DeserializationOption::Filter(filtroClima));
+  if (status)
+  {
+    Serial.printf("Erro JSON: %s\n", status.c_str());
+    cacheClima.erro = true;
+    return false;
+  }
 
-    if (codigoStatusJson) {
-        Serial.printf("Erro ao desserializar JSON: %s\n", codigoStatusJson.c_str());
-        return;
-    }
+  if (docClima["current"]["temperature_2m"].isNull() ||
+      docClima["current"]["relative_humidity_2m"].isNull())
+  {
+    cacheClima.erro = true;
+    return false;
+  }
 
-    float temperaturaAtual = docClima["current"]["temperature_2m"] | 0.0f;
-    float umidadeDoAr = docClima["current"]["relative_humidity_2m"] | 0.0f;
+  cacheClima.temperaturaExterna = docClima["current"]["temperature_2m"].as<float>();
+  cacheClima.umidadeExterna = docClima["current"]["relative_humidity_2m"].as<float>();
+  cacheClima.valido = true;
+  cacheClima.erro = false;
+  return true;
 
-    Serial.println("\n================================");
-    Serial.printf("Temperatura: %.1f C\n", temperaturaAtual);
-    Serial.printf("Umidade: %.0f %%\n", umidadeDoAr);
 }
 
-String pedirDadosClimaApi() {
-    WiFiClientSecure client;
-    client.setInsecure();
-    HTTPClient httpClima;
-    httpClima.begin(client, enderecoApi);
+dadosClima obterDadosClima() 
+{ 
+  return cacheClima; 
+}
 
-    int httpCode = httpClima.GET();
-    String payload = "";
+String pedirDadosClimaApi()
+{
+  httpClima.setTimeout(5000);
+  httpClima.setConnectTimeout(5000);
 
-    if (httpCode > 0) {
-        payload = httpClima.getString();
-    } else {
-        Serial.printf("Falha HTTP API Clima: %d\n", httpCode);
-    }
+  String resposta = "";
 
+  WiFiClientSecure client;
+
+  HTTPClient httpClima;
+
+  httpClima.begin(client, enderecoApi);
+
+  int HTTPCode = httpClima.GET();
+
+  if (HTTPCode == HTTP_CODE_OK)
+  {
+    resposta = httpClima.getString();
     httpClima.end();
-    return payload;
+    return resposta;
+  }
+  else
+  {
+    resposta = "Erro ao consultar a URL: " + String(HTTPCode);
+    httpClima.end();
+    return resposta;
+  }
+
+  resposta = httpClima.getString();
+  httpClima.end();
+  return resposta;
 }

@@ -6,6 +6,7 @@
 #include <WiFi.h>
 
 static dadosClima cacheClima;
+static const char* ENDERECO_API = "https://api.open-meteo.com/v1/forecast?latitude=-23.6229&longitude=-46.5548&current=temperature_2m,relative_humidity_2m";
 
 bool atualizarDadosClima()
 {
@@ -19,8 +20,8 @@ bool atualizarDadosClima()
   if (jsonClima.isEmpty())
   {
     cacheClima.erro = true;
-    return false;
     Serial.println("Erro ao obter dados do clima: resposta vazia");
+    return false;
   }
 
   JsonDocument docClima;
@@ -48,45 +49,42 @@ bool atualizarDadosClima()
   cacheClima.temperaturaExterna = docClima["current"]["temperature_2m"].as<float>();
   cacheClima.umidadeExterna = docClima["current"]["relative_humidity_2m"].as<float>();
   cacheClima.valido = true;
+  cacheClima.sucesso = true;
   cacheClima.erro = false;
   return true;
-
 }
 
-dadosClima obterDadosClima() 
-{ 
-  return cacheClima; 
+dadosClima obterDadosClima()
+{
+  return cacheClima;
 }
 
 String pedirDadosClimaApi()
 {
+  WiFiClientSecure client;
+  client.setInsecure();
+
+  HTTPClient httpClima;
   httpClima.setTimeout(5000);
   httpClima.setConnectTimeout(5000);
 
-  String resposta = "";
-
-  WiFiClientSecure client;
-
-  HTTPClient httpClima;
-
-  httpClima.begin(client, enderecoApi);
+  if (!httpClima.begin(client, ENDERECO_API))
+  {
+    return "";
+  }
 
   int HTTPCode = httpClima.GET();
+  String resposta = "";
 
   if (HTTPCode == HTTP_CODE_OK)
   {
     resposta = httpClima.getString();
-    httpClima.end();
-    return resposta;
   }
   else
   {
-    resposta = "Erro ao consultar a URL: " + String(HTTPCode);
-    httpClima.end();
-    return resposta;
+    Serial.printf("Erro HTTP clima: %d\n", HTTPCode);
   }
 
-  resposta = httpClima.getString();
   httpClima.end();
   return resposta;
 }

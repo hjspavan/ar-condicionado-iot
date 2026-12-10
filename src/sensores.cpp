@@ -11,9 +11,13 @@ constexpr uint8_t PINO_IR  = 6;
 #define TIPO_DHT DHT22
 
 static DHT dht(PINO_DHT, TIPO_DHT);
-static IRFujitsuAC ac(PINO_IR, false);
+static IRFujitsuAC ac(PINO_IR);
 static bool estadoArLigado = false;
 static uint8_t temperaturaAlvoAr = 24;
+
+static float ultimaTemp = NAN;
+static float ultimaUmid = NAN;
+static unsigned long ultimaLeituraDht_ms = 0;
 
 void inicializarSensores() {
     pinMode(PINO_PIR, INPUT);
@@ -27,10 +31,18 @@ void inicializarSensores() {
 }
 
 DadosSensores lerSensores() {
+    if (ultimaLeituraDht_ms == 0 || millis() - ultimaLeituraDht_ms >= 2500) {
+        ultimaLeituraDht_ms = millis();
+        float t = dht.readTemperature();
+        float u = dht.readHumidity();
+        if (!isnan(t)) ultimaTemp = t;
+        if (!isnan(u)) ultimaUmid = u;
+    }
+
     DadosSensores dados;
     dados.presenca = (digitalRead(PINO_PIR) == HIGH);
-    dados.temperatura = dht.readTemperature();
-    dados.umidade = dht.readHumidity();
+    dados.temperatura = ultimaTemp;
+    dados.umidade = ultimaUmid;
     dados.arLigado = estadoArLigado;
     return dados;
 }

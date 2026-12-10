@@ -3,7 +3,17 @@
 
 #include <Arduino.h>
 
-void climaInfo(int id);
+bool atualizarDadosClima();
+dadosClima obterDadosClima();
 String pedirDadosClimaApi();
+
+struct dadosClima
+{
+    float temperaturaExterna;
+    float umidadeExterna;
+    bool sucesso = false;
+    bool erro = false;
+};
+
 
 #endif

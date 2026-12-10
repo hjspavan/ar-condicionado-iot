@@ -1,5 +1,4 @@
 #include <Arduino.h>
-#include <WiFi.h>
 #include "secrets.h"
 #include "sensores.h"
 #include "display.h"
@@ -16,14 +15,6 @@ void setup() {
     Serial.begin(115200);
     delay(1500);
 
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-    Serial.print("Conectando ao WiFi");
-    while (WiFi.status() != WL_CONNECTED) {
-        Serial.print(".");
-        delay(500);
-    }
-
-    Serial.println("\nWiFi conectado!");
     Serial.println("--- INICIANDO TESTES (DHT22 + IR + AWS) ---");
 
     inicializarSensores();

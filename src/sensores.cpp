@@ -53,10 +53,10 @@ void definirEstadoAr(bool ligar, uint8_t temperatura) {
         if (temperatura > 30) temperatura = 30;
         temperaturaAlvoAr = temperatura;
 
-        ac.on();
         ac.setMode(kFujitsuAcModeCool);
         ac.setFanSpeed(kFujitsuAcFanAuto);
         ac.setTemp(temperaturaAlvoAr);
+        ac.on();
         ac.send();
         estadoArLigado = true;
     } else {

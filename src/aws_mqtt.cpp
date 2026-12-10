@@ -105,7 +105,7 @@ void iniciarConexao()
   conectividade.registrarCallbackMensagem(aoReceberMensagemMQTT);
 
   ConfigAWS confAWS = {AWS_IOT_ENDPOINT, PORTA_BROKER, DISPOSITIVO, CERT_CA, CERT_DISPOSITIVO, CERT_CHAVE};
-  conectividade.beginAWS({PORTAL_AP_SSID, PORTAL_AP_PASSWORD}, confAWS, topicos);
+  conectividade.beginAWS({WIFI_SSID, WIFI_PASSWORD}, confAWS, topicos);
 }
 
 void atualizarConexao()

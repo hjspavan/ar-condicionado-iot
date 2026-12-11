@@ -75,5 +75,5 @@ uint8_t obterTemperaturaAlvoAr() {
 }
 
 const char* obterTextoEstadoAr() {
-    return estadoArLigado ? "Ligado" : "Desligado";
+    return estadoArLigado ? "ON" : "OFF";
 }

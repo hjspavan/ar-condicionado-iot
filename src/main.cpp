@@ -12,6 +12,7 @@ bool estadoTesteIR = false;
 bool testeIRAutomatico = false;
 
 void setup() {
+    pinMode(PINO_BOOT, INPUT_PULLUP);
     Serial.begin(115200);
     delay(1500);
 

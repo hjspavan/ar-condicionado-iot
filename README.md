@@ -12,15 +12,14 @@ Sistema IoT com ESP32 para automação inteligente de ar-condicionado baseado em
 
 ## Diagrama do Projeto
 
+```text
 ar-condicionado-iot/
-├── platformio.ini           
+├── platformio.ini                
 ├── data/
-│   ├── certs/               
-│      ├── AmazonRootCA1.pem
-│      ├── certificate.pem.crt
-│      └── private.pem.key
-│   
-│    
+│   └── certs/                      ← Gravado na flash via "Upload Filesystem Image" (NUNCA vai para o GitHub)
+│       ├── AmazonRootCA1.pem
+│       ├── certificate.pem.crt
+│       └── private.pem.key
 ├── include/
 │   ├── secrets.h                   ← Credenciais Wi-Fi, endpoint AWS e tópicos (NUNCA vai para o GitHub)
 │   ├── sensores.h                  ← Protótipos do DHT22 e controle IR Fujitsu
@@ -29,6 +28,11 @@ ar-condicionado-iot/
 │   └── api_clima.h                 ← Protótipos da consulta à API Open-Meteo
 └── src/
     ├── main.cpp                    ← Loop principal não-bloqueante e lógica dos modos do ar-condicionado
+    ├── sensores.cpp                ← Implementação da leitura do DHT22 e emissão IR
+    ├── display.cpp                 ← Renderização dos dados e status no display
+    ├── aws_mqtt.cpp                ← Gerenciamento Wi-Fi, Portal AP, mTLS AWS IoT e callbacks MQTT
+    └── api_clima.cpp               ← Requisições HTTP/JSON para clima externo
+```odos do ar-condicionado
     ├── sensores.cpp                ← Implementação da leitura do DHT22 e emissão IR
     ├── display.cpp                 ← Renderização dos dados e status no display
     ├── aws_mqtt.cpp                ← Gerenciamento Wi-Fi, Portal AP, mTLS AWS IoT e callbacks MQTT
